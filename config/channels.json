@@ -1,0 +1,67 @@
+{
+  "groups": [
+    {
+      "name": "央视频道",
+      "channels": [
+        {"name": "CCTV-1 综合", "tvg_name": "CCTV1", "logo": "CCTV1.png", "aliases": ["cctv1", "cctv-1", "cctv1综合", "cctv-1综合", "中央1台", "央视1套"]},
+        {"name": "CCTV-2 财经", "tvg_name": "CCTV2", "logo": "CCTV2.png", "aliases": ["cctv2", "cctv-2", "cctv2财经", "cctv-2财经"]},
+        {"name": "CCTV-3 综艺", "tvg_name": "CCTV3", "logo": "CCTV3.png", "aliases": ["cctv3", "cctv-3", "cctv3综艺", "cctv-3综艺"]},
+        {"name": "CCTV-4 中文国际", "tvg_name": "CCTV4", "logo": "CCTV4.png", "aliases": ["cctv4", "cctv-4", "cctv4中文国际", "cctv-4中文国际", "cctv4亚洲"]},
+        {"name": "CCTV-5 体育", "tvg_name": "CCTV5", "logo": "CCTV5.png", "aliases": ["cctv5", "cctv-5", "cctv5体育", "cctv-5体育"]},
+        {"name": "CCTV-5+ 体育赛事", "tvg_name": "CCTV5+", "logo": "CCTV5+.png", "aliases": ["cctv5+", "cctv-5+", "cctv5plus", "cctv5+体育赛事", "cctv-5+体育赛事", "cctv5加"]},
+        {"name": "CCTV-6 电影", "tvg_name": "CCTV6", "logo": "CCTV6.png", "aliases": ["cctv6", "cctv-6", "cctv6电影", "cctv-6电影"]},
+        {"name": "CCTV-7 国防军事", "tvg_name": "CCTV7", "logo": "CCTV7.png", "aliases": ["cctv7", "cctv-7", "cctv7国防军事", "cctv-7国防军事", "cctv7军事"]},
+        {"name": "CCTV-8 电视剧", "tvg_name": "CCTV8", "logo": "CCTV8.png", "aliases": ["cctv8", "cctv-8", "cctv8电视剧", "cctv-8电视剧"]},
+        {"name": "CCTV-9 纪录", "tvg_name": "CCTV9", "logo": "CCTV9.png", "aliases": ["cctv9", "cctv-9", "cctv9纪录", "cctv-9纪录", "cctv9记录"]},
+        {"name": "CCTV-10 科教", "tvg_name": "CCTV10", "logo": "CCTV10.png", "aliases": ["cctv10", "cctv-10", "cctv10科教", "cctv-10科教"]},
+        {"name": "CCTV-11 戏曲", "tvg_name": "CCTV11", "logo": "CCTV11.png", "aliases": ["cctv11", "cctv-11", "cctv11戏曲", "cctv-11戏曲"]},
+        {"name": "CCTV-12 社会与法", "tvg_name": "CCTV12", "logo": "CCTV12.png", "aliases": ["cctv12", "cctv-12", "cctv12社会与法", "cctv-12社会与法"]},
+        {"name": "CCTV-13 新闻", "tvg_name": "CCTV13", "logo": "CCTV13.png", "aliases": ["cctv13", "cctv-13", "cctv13新闻", "cctv-13新闻", "cctv新闻"]},
+        {"name": "CCTV-14 少儿", "tvg_name": "CCTV14", "logo": "CCTV14.png", "aliases": ["cctv14", "cctv-14", "cctv14少儿", "cctv-14少儿", "cctv少儿"]},
+        {"name": "CCTV-15 音乐", "tvg_name": "CCTV15", "logo": "CCTV15.png", "aliases": ["cctv15", "cctv-15", "cctv15音乐", "cctv-15音乐", "cctv音乐"]},
+        {"name": "CCTV-16 奥林匹克", "tvg_name": "CCTV16", "logo": "CCTV16.png", "aliases": ["cctv16", "cctv-16", "cctv16奥林匹克", "cctv-16奥林匹克", "cctv164k"]},
+        {"name": "CCTV-17 农业农村", "tvg_name": "CCTV17", "logo": "CCTV17.png", "aliases": ["cctv17", "cctv-17", "cctv17农业农村", "cctv-17农业农村"]},
+        {"name": "CCTV-4K 超高清", "tvg_name": "CCTV4K", "logo": "CCTV4K.png", "aliases": ["cctv4k", "cctv-4k", "cctv4k超高清", "cctv-4k超高清"]}
+      ]
+    },
+    {
+      "name": "卫视频道",
+      "channels": [
+        {"name": "北京卫视", "tvg_name": "北京卫视", "logo": "北京卫视.png", "aliases": ["北京卫视", "北京卫视4k"]},
+        {"name": "湖南卫视", "tvg_name": "湖南卫视", "logo": "湖南卫视.png", "aliases": ["湖南卫视"]},
+        {"name": "浙江卫视", "tvg_name": "浙江卫视", "logo": "浙江卫视.png", "aliases": ["浙江卫视"]},
+        {"name": "东方卫视", "tvg_name": "东方卫视", "logo": "东方卫视.png", "aliases": ["东方卫视", "上海东方卫视"]},
+        {"name": "江苏卫视", "tvg_name": "江苏卫视", "logo": "江苏卫视.png", "aliases": ["江苏卫视"]},
+        {"name": "广东卫视", "tvg_name": "广东卫视", "logo": "广东卫视.png", "aliases": ["广东卫视"]},
+        {"name": "深圳卫视", "tvg_name": "深圳卫视", "logo": "深圳卫视.png", "aliases": ["深圳卫视"]},
+        {"name": "安徽卫视", "tvg_name": "安徽卫视", "logo": "安徽卫视.png", "aliases": ["安徽卫视"]},
+        {"name": "山东卫视", "tvg_name": "山东卫视", "logo": "山东卫视.png", "aliases": ["山东卫视"]},
+        {"name": "天津卫视", "tvg_name": "天津卫视", "logo": "天津卫视.png", "aliases": ["天津卫视"]},
+        {"name": "辽宁卫视", "tvg_name": "辽宁卫视", "logo": "辽宁卫视.png", "aliases": ["辽宁卫视"]},
+        {"name": "黑龙江卫视", "tvg_name": "黑龙江卫视", "logo": "黑龙江卫视.png", "aliases": ["黑龙江卫视"]},
+        {"name": "吉林卫视", "tvg_name": "吉林卫视", "logo": "吉林卫视.png", "aliases": ["吉林卫视"]},
+        {"name": "河北卫视", "tvg_name": "河北卫视", "logo": "河北卫视.png", "aliases": ["河北卫视"]},
+        {"name": "河南卫视", "tvg_name": "河南卫视", "logo": "河南卫视.png", "aliases": ["河南卫视"]},
+        {"name": "湖北卫视", "tvg_name": "湖北卫视", "logo": "湖北卫视.png", "aliases": ["湖北卫视"]},
+        {"name": "江西卫视", "tvg_name": "江西卫视", "logo": "江西卫视.png", "aliases": ["江西卫视"]},
+        {"name": "四川卫视", "tvg_name": "四川卫视", "logo": "四川卫视.png", "aliases": ["四川卫视"]},
+        {"name": "重庆卫视", "tvg_name": "重庆卫视", "logo": "重庆卫视.png", "aliases": ["重庆卫视"]},
+        {"name": "贵州卫视", "tvg_name": "贵州卫视", "logo": "贵州卫视.png", "aliases": ["贵州卫视"]},
+        {"name": "云南卫视", "tvg_name": "云南卫视", "logo": "云南卫视.png", "aliases": ["云南卫视"]},
+        {"name": "陕西卫视", "tvg_name": "陕西卫视", "logo": "陕西卫视.png", "aliases": ["陕西卫视"]},
+        {"name": "山西卫视", "tvg_name": "山西卫视", "logo": "山西卫视.png", "aliases": ["山西卫视"]},
+        {"name": "广西卫视", "tvg_name": "广西卫视", "logo": "广西卫视.png", "aliases": ["广西卫视"]},
+        {"name": "东南卫视", "tvg_name": "东南卫视", "logo": "东南卫视.png", "aliases": ["东南卫视", "福建东南卫视"]},
+        {"name": "海南卫视", "tvg_name": "海南卫视", "logo": "海南卫视.png", "aliases": ["海南卫视", "旅游卫视"]},
+        {"name": "甘肃卫视", "tvg_name": "甘肃卫视", "logo": "甘肃卫视.png", "aliases": ["甘肃卫视"]},
+        {"name": "宁夏卫视", "tvg_name": "宁夏卫视", "logo": "宁夏卫视.png", "aliases": ["宁夏卫视"]},
+        {"name": "青海卫视", "tvg_name": "青海卫视", "logo": "青海卫视.png", "aliases": ["青海卫视"]},
+        {"name": "新疆卫视", "tvg_name": "新疆卫视", "logo": "新疆卫视.png", "aliases": ["新疆卫视"]},
+        {"name": "西藏卫视", "tvg_name": "西藏卫视", "logo": "西藏卫视.png", "aliases": ["西藏卫视"]},
+        {"name": "内蒙古卫视", "tvg_name": "内蒙古卫视", "logo": "内蒙古卫视.png", "aliases": ["内蒙古卫视", "内蒙卫视"]},
+        {"name": "兵团卫视", "tvg_name": "兵团卫视", "logo": "兵团卫视.png", "aliases": ["兵团卫视"]},
+        {"name": "大湾区卫视", "tvg_name": "大湾区卫视", "logo": "大湾区卫视.png", "aliases": ["大湾区卫视", "广东南方卫视", "南方卫视"]}
+      ]
+    }
+  ]
+}
