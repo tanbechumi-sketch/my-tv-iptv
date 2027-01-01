@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01 07:37:52 (UTC+8)",
+  "updated_at": "2027-01-01 14:57:09 (UTC+8)",
   "total_channels_configured": 53,
   "channels_covered": 53,
   "channels_missing": [],
@@ -28,7 +28,7 @@
     {
       "name": "vbskycn-ipv4",
       "status": "ok",
-      "matched_streams": 16,
+      "matched_streams": 15,
       "error": ""
     },
     {
@@ -40,13 +40,13 @@
     {
       "name": "best-fan-province",
       "status": "ok",
-      "matched_streams": 245,
+      "matched_streams": 246,
       "error": ""
     },
     {
       "name": "suxuang-ipv4",
       "status": "ok",
-      "matched_streams": 249,
+      "matched_streams": 248,
       "error": ""
     },
     {
