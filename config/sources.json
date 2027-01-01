@@ -1,57 +1,39 @@
 {
   "epg_url": "https://epg.112114.xyz/pp.xml",
   "logo_base": "https://live.fanmingming.cn/tv/",
-  "max_urls_per_channel": 8,
-  "max_ipv6_per_channel": 5,
-  "max_ipv4_per_channel": 3,
+  "max_urls_per_channel": 6,
+  "probe_timeout_seconds": 4,
+  "probe_workers": 40,
   "sources": [
-    {
-      "name": "suxuang-cmcc-ipv6",
-      "url": "https://raw.githubusercontent.com/suxuang/myIPTV/main/%E7%A7%BB%E5%8A%A8IPV6.txt",
-      "ip_hint": "ipv6",
-      "priority": 1
-    },
-    {
-      "name": "vbskycn-ipv6",
-      "url": "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv6.m3u",
-      "ip_hint": "ipv6",
-      "priority": 2
-    },
-    {
-      "name": "suxuang-ipv6",
-      "url": "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv6.m3u",
-      "ip_hint": "ipv6",
-      "priority": 2
-    },
-    {
-      "name": "vbskycn-ipv4",
-      "url": "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u",
-      "ip_hint": "ipv4",
-      "priority": 3
-    },
     {
       "name": "best-fan-cctv",
       "url": "https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_cctv.m3u8",
       "ip_hint": "auto",
-      "priority": 4
+      "priority": 1
     },
     {
       "name": "best-fan-province",
       "url": "https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_province.m3u8",
       "ip_hint": "auto",
-      "priority": 4
+      "priority": 1
     },
     {
-      "name": "suxuang-ipv4",
-      "url": "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u",
+      "name": "vbskycn-ipv4",
+      "url": "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u",
       "ip_hint": "ipv4",
-      "priority": 5
+      "priority": 2
     },
     {
-      "name": "kimwang-live",
-      "url": "https://raw.githubusercontent.com/kimwang1978/collect-txt/main/live.m3u",
+      "name": "guovin-result",
+      "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/result.m3u",
       "ip_hint": "auto",
-      "priority": 6
+      "priority": 3
+    },
+    {
+      "name": "iptv-org-cn",
+      "url": "https://iptv-org.github.io/iptv/countries/cn.m3u",
+      "ip_hint": "auto",
+      "priority": 4
     }
   ]
 }

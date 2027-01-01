@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
 """
-Automated IPTV playlist aggregator & cleaner for CCTV + Provincial Satellite channels.
-Prioritizes IPv6 streams with IPv4 fallbacks, deduplicates URLs, attaches EPG & logos,
-and outputs M3U / TXT playlists ready for Android TV players (mytv-android, yourtv, etc.).
+Automated IPTV playlist aggregator & live-probed verifier for CCTV + Provincial Satellite channels.
+Fetches curated upstream sources, probes every stream URL concurrently for real HTTP 200
+reachability & latency, discards dead/timed-out streams, sorts fastest-first, attaches EPG & logos,
+and outputs clean M3U / TXT playlists ready for Android TV players.
 """
 
 from __future__ import annotations
 
+import concurrent.futures
 import ipaddress
 import json
 import re
+import ssl
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -34,6 +38,13 @@ NOISE_PATTERNS = [
     r"(?:高清|超清|超高清|蓝光|标清|流畅|测试|备用|备|主|电信|联通|移动|广电)",
 ]
 
+# Skip placeholder MP4 promo/notice clips that some aggregators inject
+BLOCKED_URL_PATTERNS = (
+    "vd2.bdstatic.com",
+    "about1080p.mp4",
+    "kwimgs.com",
+)
+
 
 @dataclass(frozen=True)
 class StreamEntry:
@@ -41,6 +52,7 @@ class StreamEntry:
     is_ipv6: bool
     priority: int
     source_name: str
+    latency_ms: int = 9999
 
 
 def fetch_text(url: str, timeout: int = 20) -> str:
@@ -59,18 +71,16 @@ def clean_url(raw_url: str) -> str | None:
     url = raw_url.strip()
     if not url or url.startswith("#"):
         return None
-    # Remove trailing display tags like "$IPv6高清" used in TXT playlists
     if "$" in url:
         url = url.split("$", 1)[0].strip()
+    if any(b in url for b in BLOCKED_URL_PATTERNS):
+        return None
     parsed = urllib.parse.urlparse(url)
-    if parsed.scheme not in ("http", "https", "rtmp", "rtsp"):
+    if parsed.scheme not in ("http", "https"):
         return None
     host = parsed.hostname
-    if not host:
+    if not host or host in ("localhost", "127.0.0.1", "::1"):
         return None
-    if host in ("localhost", "127.0.0.1", "::1"):
-        return None
-    # Filter private LAN IPv4/IPv6 addresses (e.g. local udpxy 192.168.x.x)
     try:
         ip = ipaddress.ip_address(host)
         if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_multicast:
@@ -80,33 +90,62 @@ def clean_url(raw_url: str) -> str | None:
     return url
 
 
-def detect_is_ipv6(url: str, ip_hint: str, raw_title: str) -> bool:
-    parsed = urllib.parse.urlparse(url)
-    host = parsed.hostname or ""
+def is_ipv6_literal(url: str) -> bool:
+    host = urllib.parse.urlparse(url).hostname or ""
     try:
-        ip = ipaddress.ip_address(host)
-        return ip.version == 6
+        return ipaddress.ip_address(host).version == 6
     except ValueError:
-        pass
-    if ip_hint == "ipv6":
-        return True
-    if ip_hint == "ipv4":
         return False
-    lowered = f"{url} {raw_title}".lower()
-    if "ipv6" in lowered or ".v6." in lowered:
-        return True
-    return False
+
+
+def probe_stream(entry: StreamEntry, timeout: float = 4.0) -> StreamEntry | None:
+    """Verify the stream URL actually returns HTTP 200 and non-HTML video/M3U8 data."""
+    if entry.is_ipv6:
+        # GitHub Actions runners are IPv4-only, so IPv6 literals cannot be probed here.
+        return None
+    ctx = ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_NONE
+    req = urllib.request.Request(
+        entry.url,
+        headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "*/*",
+        },
+    )
+    t0 = time.monotonic()
+    try:
+        with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
+            if resp.status != 200:
+                return None
+            ctype = (resp.headers.get("Content-Type") or "").lower()
+            if "text/html" in ctype:
+                return None
+            chunk = resp.read(512)
+            if not chunk:
+                return None
+            # Reject HTML error pages disguised as 200 OK
+            head_lower = chunk[:200].lower()
+            if b"<html" in head_lower or b"<!doctype html" in head_lower:
+                return None
+            elapsed_ms = int((time.monotonic() - t0) * 1000)
+            return StreamEntry(
+                url=entry.url,
+                is_ipv6=entry.is_ipv6,
+                priority=entry.priority,
+                source_name=entry.source_name,
+                latency_ms=elapsed_ms,
+            )
+    except Exception:
+        return None
 
 
 def normalize_name(raw_name: str) -> str:
     name = raw_name.strip().lower()
-    # Keep "4k" if it's specifically CCTV-4K
     is_cctv4k = bool(re.search(r"cctv[\s\-_]*4k", name))
-    # Strip bitrate/resolution suffixes like "_8m1080", "_5.5m1080hevc" before removing underscores
     name = re.sub(r"[\s\-_]+\d+(?:\.\d+)?m\d*[a-z]*$", "", name, flags=re.IGNORECASE)
     for pat in NOISE_PATTERNS:
         name = re.sub(pat, "", name, flags=re.IGNORECASE)
-    # Remove whitespace, dashes, underscores, dots
     name = re.sub(r"[\s\-_·•.:：|/]+", "", name)
     if is_cctv4k:
         return "cctv4k"
@@ -132,37 +171,30 @@ def match_channel(raw_name: str, alias_map: dict[str, str]) -> str | None:
     if key in alias_map:
         return alias_map[key]
 
-    # Exact CCTV number fallback (e.g., "cctv5体育赛事" -> cctv5+, "cctv13新闻频道" -> cctv13)
     m = re.match(r"^cctv(\d+)(\+?)", key)
     if m:
-        num, plus = m.group(1), m.group(2)
-        cctv_key = f"cctv{num}{plus}"
+        cctv_key = f"cctv{m.group(1)}{m.group(2)}"
         if cctv_key in alias_map:
             return alias_map[cctv_key]
 
-    # Satellite channel prefix fallback (e.g., "湖南卫视4k" -> "湖南卫视")
-    for suffix in ("卫视",):
-        idx = key.find(suffix)
-        if idx != -1:
-            candidate = key[: idx + len(suffix)]
-            if candidate in alias_map:
-                return alias_map[candidate]
+    idx = key.find("卫视")
+    if idx != -1:
+        candidate = key[: idx + 2]
+        if candidate in alias_map:
+            return alias_map[candidate]
 
     return None
 
 
 def parse_playlist(text: str) -> list[tuple[str, str]]:
-    """Parse both M3U/M3U8 and TXT ('Name,URL') playlists into (raw_name, raw_url) pairs."""
     items: list[tuple[str, str]] = []
-    lines = text.splitlines()
     current_name: str | None = None
 
-    for raw_line in lines:
+    for raw_line in text.splitlines():
         line = raw_line.strip()
         if not line:
             continue
         if line.startswith("#EXTINF"):
-            # Extract tvg-name or trailing channel title after comma
             title = line.rsplit(",", 1)[-1].strip() if "," in line else ""
             if not title:
                 m = re.search(r'tvg-name="([^"]+)"', line)
@@ -175,7 +207,7 @@ def parse_playlist(text: str) -> list[tuple[str, str]]:
             current_name = None
         elif "," in line and not line.endswith("#genre#"):
             name_part, url_part = line.split(",", 1)
-            if url_part.strip().startswith(("http://", "https://", "rtmp://", "rtsp://")):
+            if url_part.strip().startswith(("http://", "https://")):
                 items.append((name_part.strip(), url_part.strip()))
 
     return items
@@ -241,14 +273,13 @@ def main() -> int:
     channels_cfg = json.loads((CONFIG_DIR / "channels.json").read_text(encoding="utf-8"))
     alias_map = build_alias_index(channels_cfg)
 
-    collected: dict[str, list[StreamEntry]] = {}
+    candidates: dict[str, list[StreamEntry]] = {}
     seen_per_channel: dict[str, set[str]] = {}
     source_stats: list[dict] = []
 
     for src in sources_cfg["sources"]:
         src_name = src["name"]
         src_url = src["url"]
-        ip_hint = src.get("ip_hint", "auto")
         priority = int(src.get("priority", 10))
         matched_count = 0
         status = "ok"
@@ -268,11 +299,10 @@ def main() -> int:
                 if url in seen:
                     continue
                 seen.add(url)
-                is_v6 = detect_is_ipv6(url, ip_hint, raw_name)
-                collected.setdefault(canonical, []).append(
+                candidates.setdefault(canonical, []).append(
                     StreamEntry(
                         url=url,
-                        is_ipv6=is_v6,
+                        is_ipv6=is_ipv6_literal(url),
                         priority=priority,
                         source_name=src_name,
                     )
@@ -291,54 +321,68 @@ def main() -> int:
                 "error": error_msg,
             }
         )
-        print(f"[{status.upper()}] {src_name}: +{matched_count} streams")
+        print(f"[{status.upper()}] {src_name}: +{matched_count} candidate streams")
 
-    max_v6 = int(sources_cfg.get("max_ipv6_per_channel", 5))
-    max_v4 = int(sources_cfg.get("max_ipv4_per_channel", 3))
-    max_total = int(sources_cfg.get("max_urls_per_channel", 8))
+    # Deduplicate across all channels for concurrent probing
+    unique_entries: dict[str, StreamEntry] = {}
+    for entries in candidates.values():
+        for e in entries:
+            if not e.is_ipv6 and e.url not in unique_entries:
+                unique_entries[e.url] = e
 
-    selected_all: dict[str, list[StreamEntry]] = {}
+    timeout = float(sources_cfg.get("probe_timeout_seconds", 4))
+    workers = int(sources_cfg.get("probe_workers", 40))
+    print(f"Probing {len(unique_entries)} unique streams concurrently (timeout={timeout}s)...")
+
+    alive_by_url: dict[str, StreamEntry] = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
+        future_map = {ex.submit(probe_stream, e, timeout): url for url, e in unique_entries.items()}
+        for fut in concurrent.futures.as_completed(future_map):
+            res = fut.result()
+            if res is not None:
+                alive_by_url[res.url] = res
+
+    print(f"Alive streams verified: {len(alive_by_url)} / {len(unique_entries)}")
+
+    max_total = int(sources_cfg.get("max_urls_per_channel", 6))
+    selected_live: dict[str, list[StreamEntry]] = {}
     selected_v6: dict[str, list[StreamEntry]] = {}
-    selected_v4: dict[str, list[StreamEntry]] = {}
 
     for group in channels_cfg["groups"]:
         for ch in group["channels"]:
             cname = ch["name"]
-            entries = collected.get(cname, [])
-            v6_list = sorted([e for e in entries if e.is_ipv6], key=lambda e: e.priority)[:max_v6]
-            v4_list = sorted([e for e in entries if not e.is_ipv6], key=lambda e: e.priority)[:max_v4]
+            entries = candidates.get(cname, [])
+            verified = [alive_by_url[e.url] for e in entries if e.url in alive_by_url]
+            # Sort by lowest latency first, prefer http over https for Android 5.1 TLS compatibility
+            verified.sort(key=lambda e: (0 if e.url.startswith("http://") else 1, e.latency_ms, e.priority))
+            if verified:
+                selected_live[cname] = verified[:max_total]
 
-            # IPv6 first, IPv4 fallback
-            merged = (v6_list + v4_list)[:max_total]
-            if merged:
-                selected_all[cname] = merged
-            if v6_list:
-                selected_v6[cname] = v6_list
-            if v4_list:
-                selected_v4[cname] = v4_list
+            v6_entries = [e for e in entries if e.is_ipv6][:4]
+            if v6_entries:
+                selected_v6[cname] = v6_entries
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     epg_url = sources_cfg["epg_url"]
     logo_base = sources_cfg["logo_base"]
 
-    total_all = write_m3u(OUTPUT_DIR / "live.m3u", channels_cfg, selected_all, epg_url, logo_base)
-    write_txt(OUTPUT_DIR / "live.txt", channels_cfg, selected_all)
+    total_live = write_m3u(OUTPUT_DIR / "live.m3u", channels_cfg, selected_live, epg_url, logo_base)
+    write_txt(OUTPUT_DIR / "live.txt", channels_cfg, selected_live)
+    write_m3u(OUTPUT_DIR / "ipv4.m3u", channels_cfg, selected_live, epg_url, logo_base)
     total_v6 = write_m3u(OUTPUT_DIR / "ipv6.m3u", channels_cfg, selected_v6, epg_url, logo_base)
-    total_v4 = write_m3u(OUTPUT_DIR / "ipv4.m3u", channels_cfg, selected_v4, epg_url, logo_base)
 
     now_bj = datetime.now(BEIJING_TZ).strftime("%Y-%m-%d %H:%M:%S (UTC+8)")
     all_channel_names = [ch["name"] for g in channels_cfg["groups"] for ch in g["channels"]]
-    covered = [c for c in all_channel_names if c in selected_all]
-    missing = [c for c in all_channel_names if c not in selected_all]
+    covered = [c for c in all_channel_names if c in selected_live]
+    missing = [c for c in all_channel_names if c not in selected_live]
 
     status_payload = {
         "updated_at": now_bj,
         "total_channels_configured": len(all_channel_names),
         "channels_covered": len(covered),
         "channels_missing": missing,
-        "total_streams_live": total_all,
+        "total_streams_verified_live": total_live,
         "total_streams_ipv6": total_v6,
-        "total_streams_ipv4": total_v4,
         "sources": source_stats,
     }
     (OUTPUT_DIR / "status.json").write_text(
@@ -347,31 +391,27 @@ def main() -> int:
     )
 
     report_lines = [
-        "# 直播源更新状态报告",
+        "# 直播源更新状态报告（全量实测验活）",
         "",
         f"- **最近更新时间**：{now_bj}",
-        f"- **覆盖频道**：{len(covered)} / {len(all_channel_names)}",
-        f"- **主力源 (`live.m3u`) 条数**：{total_all}（IPv6: {total_v6}，IPv4: {total_v4}）",
+        f"- **实测可用频道**：{len(covered)} / {len(all_channel_names)}",
+        f"- **实测可用线路 (`live.m3u`) 条数**：{total_live}（已剔除超时与死链，按响应速度排序，HTTP 优先兼容老安卓 5.1）",
         "",
         "## 频道明细",
         "",
-        "| 分组 | 频道 | IPv6 源数 | IPv4 源数 | 合计 |",
-        "| --- | --- | ---: | ---: | ---: |",
+        "| 分组 | 频道 | 实测可用源数 | 最快响应 (ms) |",
+        "| --- | --- | ---: | ---: |",
     ]
     for group in channels_cfg["groups"]:
         for ch in group["channels"]:
             cname = ch["name"]
-            v6_n = len(selected_v6.get(cname, []))
-            v4_n = len(selected_v4.get(cname, []))
-            tot_n = len(selected_all.get(cname, []))
-            report_lines.append(f"| {group['name']} | {cname} | {v6_n} | {v4_n} | {tot_n} |")
+            items = selected_live.get(cname, [])
+            best_ms = f"{items[0].latency_ms}" if items else "-"
+            report_lines.append(f"| {group['name']} | {cname} | {len(items)} | {best_ms} |")
 
     (OUTPUT_DIR / "REPORT.md").write_text("\n".join(report_lines) + "\n", encoding="utf-8")
 
-    print(
-        f"\nDone! Covered {len(covered)}/{len(all_channel_names)} channels "
-        f"(live={total_all}, ipv6={total_v6}, ipv4={total_v4})."
-    )
+    print(f"\nDone! Verified live {len(covered)}/{len(all_channel_names)} channels ({total_live} streams).")
     if missing:
         print(f"Missing channels: {', '.join(missing)}")
     return 0

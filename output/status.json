@@ -1,36 +1,11 @@
 {
-  "updated_at": "2027-01-01 14:57:09 (UTC+8)",
+  "updated_at": "2027-01-01 17:17:44 (UTC+8)",
   "total_channels_configured": 53,
   "channels_covered": 53,
   "channels_missing": [],
-  "total_streams_live": 405,
-  "total_streams_ipv6": 246,
-  "total_streams_ipv4": 159,
+  "total_streams_verified_live": 310,
+  "total_streams_ipv6": 17,
   "sources": [
-    {
-      "name": "suxuang-cmcc-ipv6",
-      "status": "ok",
-      "matched_streams": 283,
-      "error": ""
-    },
-    {
-      "name": "vbskycn-ipv6",
-      "status": "ok",
-      "matched_streams": 0,
-      "error": ""
-    },
-    {
-      "name": "suxuang-ipv6",
-      "status": "ok",
-      "matched_streams": 157,
-      "error": ""
-    },
-    {
-      "name": "vbskycn-ipv4",
-      "status": "ok",
-      "matched_streams": 15,
-      "error": ""
-    },
     {
       "name": "best-fan-cctv",
       "status": "ok",
@@ -40,19 +15,25 @@
     {
       "name": "best-fan-province",
       "status": "ok",
-      "matched_streams": 246,
+      "matched_streams": 249,
       "error": ""
     },
     {
-      "name": "suxuang-ipv4",
+      "name": "vbskycn-ipv4",
       "status": "ok",
-      "matched_streams": 248,
+      "matched_streams": 11,
       "error": ""
     },
     {
-      "name": "kimwang-live",
+      "name": "guovin-result",
       "status": "ok",
-      "matched_streams": 0,
+      "matched_streams": 234,
+      "error": ""
+    },
+    {
+      "name": "iptv-org-cn",
+      "status": "ok",
+      "matched_streams": 8,
       "error": ""
     }
   ]
