@@ -268,6 +268,29 @@ def write_txt(
     return total_streams
 
 
+CHINA_PRIORITY_HINTS = (
+    "cmsrict.com",
+    "gitv_live",
+    "bestv.cn",
+    "cztv.com",
+    "mgtv.com",
+    "zohi.tv",
+    "chinamobile.com",
+    "tsfile/live",
+    "txiptv",
+    "pltv",
+    "hls.cntv",
+    ".cn/",
+)
+
+
+def china_priority_rank(url: str) -> int:
+    lowered = url.lower()
+    if any(hint in lowered for hint in CHINA_PRIORITY_HINTS):
+        return 0
+    return 1
+
+
 def main() -> int:
     sources_cfg = json.loads((CONFIG_DIR / "sources.json").read_text(encoding="utf-8"))
     channels_cfg = json.loads((CONFIG_DIR / "channels.json").read_text(encoding="utf-8"))
@@ -353,8 +376,15 @@ def main() -> int:
             cname = ch["name"]
             entries = candidates.get(cname, [])
             verified = [alive_by_url[e.url] for e in entries if e.url in alive_by_url]
-            # Sort by lowest latency first, prefer http over https for Android 5.1 TLS compatibility
-            verified.sort(key=lambda e: (0 if e.url.startswith("http://") else 1, e.latency_ms, e.priority))
+            # Sort: China domestic CDN/ISP streams first, HTTP before HTTPS (for Android 5.1 TLS), then lowest latency
+            verified.sort(
+                key=lambda e: (
+                    china_priority_rank(e.url),
+                    0 if e.url.startswith("http://") else 1,
+                    e.latency_ms,
+                    e.priority,
+                )
+            )
             if verified:
                 selected_live[cname] = verified[:max_total]
 

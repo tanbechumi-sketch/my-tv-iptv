@@ -1,9 +1,9 @@
 {
-  "updated_at": "2027-01-01 17:17:44 (UTC+8)",
+  "updated_at": "2027-01-01 17:27:32 (UTC+8)",
   "total_channels_configured": 53,
   "channels_covered": 53,
   "channels_missing": [],
-  "total_streams_verified_live": 310,
+  "total_streams_verified_live": 311,
   "total_streams_ipv6": 17,
   "sources": [
     {
