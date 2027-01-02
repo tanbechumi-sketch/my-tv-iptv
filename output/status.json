@@ -1,39 +1,39 @@
 {
-  "updated_at": "2027-01-02 03:53:31 (UTC+8)",
+  "updated_at": "2027-01-02 14:19:41 (UTC+8)",
   "total_channels_configured": 53,
   "channels_covered": 53,
   "channels_missing": [],
-  "total_streams_verified_live": 312,
+  "total_streams_verified_live": 298,
   "total_streams_ipv6": 17,
   "sources": [
     {
       "name": "best-fan-cctv",
       "status": "ok",
-      "matched_streams": 142,
+      "matched_streams": 164,
       "error": ""
     },
     {
       "name": "best-fan-province",
       "status": "ok",
-      "matched_streams": 249,
+      "matched_streams": 221,
       "error": ""
     },
     {
       "name": "vbskycn-ipv4",
       "status": "ok",
-      "matched_streams": 13,
+      "matched_streams": 10,
       "error": ""
     },
     {
       "name": "guovin-result",
       "status": "ok",
-      "matched_streams": 232,
+      "matched_streams": 214,
       "error": ""
     },
     {
       "name": "iptv-org-cn",
       "status": "ok",
-      "matched_streams": 8,
+      "matched_streams": 7,
       "error": ""
     }
   ]
